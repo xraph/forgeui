@@ -86,10 +86,10 @@ func (r *Router) Handle(method, pattern string, handler PageHandler) *Route {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
-	// Prepend base path if set
-	if r.basePath != "" {
-		pattern = r.basePath + pattern
-	}
+	// NOTE: basePath prefixing is intentionally NOT done here.
+	// Handler() uses http.StripPrefix(basePath, router) which strips the
+	// basePath from incoming request paths before they reach the router.
+	// Routes must be stored as relative paths to match the stripped paths.
 
 	route := newRoute(pattern, method, handler)
 	r.routes = append(r.routes, route)

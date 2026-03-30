@@ -231,7 +231,11 @@ func TestRouter_BasePath(t *testing.T) {
 		return templ.Raw("Users"), nil
 	})
 
-	req := httptest.NewRequest(MethodGet, "/api/v1/users", nil)
+	// Routes are stored as relative paths (no basePath prefix).
+	// In production, App.Handler() uses http.StripPrefix(basePath, router)
+	// to strip the basePath before requests reach the router.
+	// When calling ServeHTTP directly, use relative paths.
+	req := httptest.NewRequest(MethodGet, "/users", nil)
 	w := httptest.NewRecorder()
 
 	r.ServeHTTP(w, req)
